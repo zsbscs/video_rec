@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MicroLens · 双塔召回 + DIN 精排</title>
+  <style>
+    :root {
+      --bg: #0f1219;
+      --card: #1a1f2e;
+      --text: #e8eaef;
+      --muted: #8b93a7;
+      --accent: #6c9eff;
+      --border: #2a3142;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 { font-size: 1.15rem; font-weight: 600; margin: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    button, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #2d3f6e; border-color: var(--accent); }
+    .status { font-size: 0.85rem; color: var(--muted); }
+    main { padding: 1.25rem 1.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+    section { margin-bottom: 2rem; }
+    section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.75rem;
+    }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .tile:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .tile img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      background: #111;
+    }
+    .tile .meta {
+      padding: 0.4rem 0.5rem 0.55rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      max-height: 3.2em;
+      overflow: hidden;
+    }
+    .tile .id { color: var(--accent); font-weight: 500; }
+    .tile .score { font-size: 0.65rem; color: #9bdc9b; }
+    .placeholder {
+      aspect-ratio: 3/4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding: 0.5rem;
+      text-align: center;
+    }
+    .err { color: #f88; font-size: 0.9rem; margin-top: 0.5rem; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+    }
+    .modal-head {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .modal-head img {
+      width: 120px;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #111;
+      flex-shrink: 0;
+    }
+    .modal-head .ph {
+      width: 120px;
+      aspect-ratio: 3/4;
+      border-radius: 8px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .modal-head h3 { margin: 0 0 0.35rem; font-size: 1.05rem; line-height: 1.35; }
+    .modal-meta { font-size: 0.85rem; color: var(--muted); }
+    .modal-meta span { display: inline-block; margin-right: 0.75rem; }
+    .modal-body { padding: 0.75rem 1rem 1rem; overflow-y: auto; flex: 1; }
+    .modal-body h4 { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--muted); }
+    .comment-list { margin: 0; padding-left: 1.1rem; font-size: 0.82rem; color: var(--text); }
+    .comment-list li { margin-bottom: 0.45rem; line-height: 1.4; }
+    .modal-close {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 0.25rem;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-loading { padding: 2rem; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MicroLens 推荐 · 封面可视化</h1>
+    <div class="toolbar">
+      <label>用户
+        <select id="userSel"></select>
+      </label>
+      <button type="button" class="primary" id="btnRec">生成推荐</button>
+      <button type="button" id="btnRand">随机用户</button>
+    </div>
+    <span class="status" id="health"></span>
+  </header>
+  <main>
+    <section>
+      <h2>历史交互</h2>
+      <div class="grid" id="histGrid"></div>
+      <div class="err" id="histErr"></div>
+    </section>
+    <section>
+      <h2>推荐结果（双塔 + DIN 精排）</h2>
+      <div class="grid" id="recGrid"></div>
+      <div class="err" id="recErr"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div id="modalCover"></div>
+        <div style="flex:1; min-width:0;">
+          <button type="button" class="modal-close" id="modalClose" aria-label="关闭">&times;</button>
+          <h3 id="modalTitle">视频详情</h3>
+          <div class="modal-meta" id="modalMeta"></div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h4>英文评论（节选）</h4>
+        <ul class="comment-list" id="modalComments"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userSel = document.getElementById("userSel");
+    const histGrid = document.getElementById("histGrid");
+    const recGrid = document.getElementById("recGrid");
+    const histErr = document.getElementById("histErr");
+    const recErr = document.getElementById("recErr");
+    const healthEl = document.getElementById("health");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalCover = document.getElementById("modalCover");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalComments = document.getElementById("modalComments");
+    const modalClose = document.getElementById("modalClose");
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    async function openItemDetail(rawItemId) {
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      modalTitle.textContent = "加载中…";
+      modalMeta.textContent = "";
+      modalComments.innerHTML = "";
+      modalCover.innerHTML = '<div class="modal-loading">加载详情…</div>';
+      try {
+        const r = await fetch(`/api/item/${encodeURIComponent(rawItemId)}/detail`);
+        if (!r.ok) throw new Error(await r.text());
+        const d = await r.json();
+        modalTitle.textContent = d.title || `视频 #${d.raw_item_id}`;
+        const parts = [];
+        parts.push(`<span>ID <strong>${d.raw_item_id}</strong></span>`);
+        if (d.category_summary) parts.push(`<span>类目 ${escapeHtml(d.category_summary)}</span>`);
+        if (d.likes != null) parts.push(`<span>点赞 ${Number(d.likes).toLocaleString()}</span>`);
+        if (d.views != null) parts.push(`<span>播放 ${Number(d.views).toLocaleString()}</span>`);
+        modalMeta.innerHTML = parts.join("");
+        modalCover.innerHTML = "";
+        if (d.cover_url) {
+          const img = document.createElement("img");
+          img.src = d.cover_url;
+          img.alt = d.title || "";
+          modalCover.appendChild(img);
+        } else {
+          const ph = document.createElement("div");
+          ph.className = "ph";
+          ph.textContent = "无封面";
+          modalCover.appendChild(ph);
+        }
+        modalComments.innerHTML = "";
+        const oldNote = document.getElementById("modalCommentNote");
+        if (oldNote) oldNote.remove();
+        const comments = d.comments_en || [];
+        if (comments.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "（暂无节选评论）";
+          modalComments.appendChild(li);
+        } else {
+          for (const c of comments) {
+            const li = document.createElement("li");
+            li.textContent = c;
+            modalComments.appendChild(li);
+          }
+          if (d.comment_count_shown != null && d.notes) {
+            const cap = document.createElement("p");
+            cap.id = "modalCommentNote";
+            cap.style.cssText = "font-size:0.78rem;color:var(--muted);margin:0.5rem 0 0;";
+            cap.textContent = `共展示 ${d.comment_count_shown} 条（${d.notes}）`;
+            modalComments.parentElement.appendChild(cap);
+          }
+        }
+      } catch (e) {
+        modalTitle.textContent = "加载失败";
+        modalMeta.textContent = String(e);
+        modalCover.innerHTML = "";
+      }
+    }
+
+    function tileEl(item, opts = {}) {
+      const d = document.createElement("div");
+      d.className = "tile";
+      d.setAttribute("role", "button");
+      d.setAttribute("tabindex", "0");
+      d.dataset.rawItemId = String(item.raw_item_id);
+      d.addEventListener("click", () => openItemDetail(item.raw_item_id));
+      d.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openItemDetail(item.raw_item_id);
+        }
+      });
+      let visual;
+      if (item.cover_url) {
+        const img = document.createElement("img");
+        img.src = item.cover_url;
+        img.alt = item.title || "";
+        img.onerror = () => {
+          img.replaceWith(ph("无封面"));
+        };
+        visual = img;
+      } else {
+        visual = ph("无封面");
+      }
+      d.appendChild(visual);
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.innerHTML = `<span class="id">#${item.raw_item_id}</span> ${escapeHtml((item.title || "").slice(0, 80))}`;
+      if (opts.score != null) {
+        const sc = document.createElement("div");
+        sc.className = "score";
+        sc.textContent = "score: " + Number(opts.score).toFixed(4);
+        meta.appendChild(sc);
+      }
+      d.appendChild(meta);
+      return d;
+    }
+
+    function ph(msg) {
+      const x = document.createElement("div");
+      x.className = "placeholder";
+      x.textContent = msg;
+      return x;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function loadHealth() {
+      try {
+        const r = await fetch("/api/health");
+        const j = await r.json();
+        const rb = j.rerank_backend || (j.has_reranker ? "on" : "off");
+        healthEl.textContent = j.covers?.n_indexed
+          ? `封面 ${j.covers.n_indexed} · 精排 ${rb}`
+          : `精排 ${rb} · 未索引封面`;
+      } catch (e) {
+        healthEl.textContent = "API 不可用";
+      }
+    }
+
+    async function fillRandomUsers() {
+      const r = await fetch("/api/users/random?n=20");
+      const j = await r.json();
+      userSel.innerHTML = "";
+      for (const id of j.user_ids) {
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = id;
+        userSel.appendChild(o);
+      }
+    }
+
+    async function loadHistory() {
+      histErr.textContent = "";
+      histGrid.innerHTML = "";
+      const uid = userSel.value;
+      if (!uid) return;
+      try {
+        const r = await fetch(`/api/user/${uid}/history?max_items=24`);
+        if (!r.ok) throw new Error(await r.text());
+        const j = await r.json();
+        for (const it of j.items) histGrid.appendChild(tileEl(it));
+      } catch (e) {
+        histErr.textContent = "历史加载失败: " + e;
+      }
+    }
+
+    async function loadRecommend() {
+      recErr.textContent = "";
+      recGrid.innerHTML = "";
+      const uid = userSel.value;
+      if (!uid) return;
+      try {
+        const r = await fetch(`/api/recommend?user_id=${encodeURIComponent(uid)}&topk=12&use_rerank=true`);
+        if (!r.ok) throw new Error(await r.text());
+        const j = await r.json();
+        let i = 0;
+        for (const it of j.items) {
+          const score = it.score != null ? it.score : null;
+          recGrid.appendChild(tileEl(it, { score }));
+          i++;
+        }
+      } catch (e) {
+        recErr.textContent = "推荐失败: " + e;
+      }
+    }
+
+    document.getElementById("btnRand").addEventListener("click", async () => {
+      await fillRandomUsers();
+      await loadHistory();
+    });
+    document.getElementById("btnRec").addEventListener("click", loadRecommend);
+    userSel.addEventListener("change", loadHistory);
+
+    modalClose.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (ev) => {
+      if (ev.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") closeModal();
+    });
+
+    (async () => {
+      await loadHealth();
+      await fillRandomUsers();
+      await loadHistory();
+    })();
+  </script>
+</body>
+</html>

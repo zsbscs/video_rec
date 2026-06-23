@@ -1,0 +1,87 @@
+{
+  "generated_at_utc": "2026-05-09T07:30:53.319485+00:00",
+  "device": "cuda",
+  "subsample_users": 2000,
+  "seed": 42,
+  "topk": 10,
+  "recall_topn": 500,
+  "tier3_diag": {
+    "raw_recall_at_topn": 0.422,
+    "raw_recalled_users": 844,
+    "avg_candidates": 500.0
+  },
+  "tt_only": {
+    "hr": 0.0565,
+    "ndcg": 0.026456304929260925,
+    "cond_hr": 0.1338862559241706,
+    "cond_ndcg": 0.06269266570914911
+  },
+  "tt_then_din": {
+    "hr": 0.0345,
+    "ndcg": 0.01706531992844154,
+    "cond_hr": 0.08175355450236967,
+    "cond_ndcg": 0.040439146749861474
+  },
+  "sweep": [
+    {
+      "alpha": 0.2,
+      "hr": 0.0515,
+      "ndcg": 0.025818542071106648,
+      "cond_hr": 0.12203791469194313,
+      "cond_ndcg": 0.061181379315418595
+    },
+    {
+      "alpha": 0.3,
+      "hr": 0.055,
+      "ndcg": 0.026274553889777785,
+      "cond_hr": 0.13033175355450238,
+      "cond_ndcg": 0.06226197604212745
+    },
+    {
+      "alpha": 0.4,
+      "hr": 0.0565,
+      "ndcg": 0.026862061660721383,
+      "cond_hr": 0.1338862559241706,
+      "cond_ndcg": 0.06365417455147247
+    },
+    {
+      "alpha": 0.5,
+      "hr": 0.055,
+      "ndcg": 0.02630337105173161,
+      "cond_hr": 0.13033175355450238,
+      "cond_ndcg": 0.06233026315576211
+    },
+    {
+      "alpha": 0.6,
+      "hr": 0.055,
+      "ndcg": 0.02622317113835132,
+      "cond_hr": 0.13033175355450238,
+      "cond_ndcg": 0.062140215967657154
+    },
+    {
+      "alpha": 0.7,
+      "hr": 0.054,
+      "ndcg": 0.025805759519940474,
+      "cond_hr": 0.12796208530805686,
+      "cond_ndcg": 0.061151088909811545
+    },
+    {
+      "alpha": 0.8,
+      "hr": 0.056,
+      "ndcg": 0.026350586680903124,
+      "cond_hr": 0.13270142180094788,
+      "cond_ndcg": 0.062442148532945795
+    }
+  ],
+  "best": {
+    "alpha": 0.4,
+    "hr": 0.0565,
+    "ndcg": 0.026862061660721383,
+    "cond_hr": 0.1338862559241706,
+    "cond_ndcg": 0.06365417455147247
+  },
+  "paths": {
+    "two_tower_ckpt": "D:\\code\\pytorch\\video_rec\\checkpoints\\two_tower_weights.pt",
+    "temporal_din_ckpt": "D:\\code\\pytorch\\video_rec\\checkpoints\\temporal_din_weights.pt"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "n_items": 19738,
+  "dim": 64,
+  "metric": "inner_product",
+  "hnsw_m": null,
+  "index_type": "FlatIP",
+  "two_tower_ckpt": "D:\\code\\pytorch\\video_rec\\checkpoints\\two_tower_weights.pt"
+}

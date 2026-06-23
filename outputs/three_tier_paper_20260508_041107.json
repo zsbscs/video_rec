@@ -1,0 +1,67 @@
+{
+  "generated_at_utc": "2026-05-08T04:11:46.286713+00:00",
+  "device": "cuda",
+  "n_items": 19738,
+  "subsample_users": 500,
+  "seed": 42,
+  "tier1": {
+    "protocol": "global_top_maxK_then_drop_history (same as two_tower._recall_at_ks)",
+    "ks": [
+      50,
+      100,
+      500
+    ],
+    "two_tower": {
+      "recall_at_50": 0.144,
+      "recall_at_100": 0.206,
+      "recall_at_500": 0.408
+    },
+    "ibcf": {
+      "recall_at_50": 0.044,
+      "recall_at_100": 0.09,
+      "recall_at_500": 0.22
+    },
+    "ibcf_chunk_size": 4096
+  },
+  "tier2": {
+    "protocol": "shared_candidates(tt+ibcf)_recall500_cand500_inject_target",
+    "hr_at_10": {
+      "ibcf": 0.014,
+      "two_tower": 0.064,
+      "fusion": 0.032,
+      "temporal_din": 0.062
+    },
+    "ndcg_at_10": {
+      "ibcf": 0.0055694667218352065,
+      "two_tower": 0.029212403841015453,
+      "fusion": 0.017206734800757368,
+      "temporal_din": 0.02805481836614409
+    }
+  },
+  "tier3": {
+    "protocol": "two_tower_recall_top500_then_temporal_din_rerank_inject_target=True_ensure_unseen_topn=True",
+    "raw_recall_at_500": 0.41,
+    "raw_recalled_users": 205,
+    "avg_candidates": 500.0,
+    "hr_at_10": {
+      "tt_only": 0.064,
+      "tt_then_din": 0.046
+    },
+    "ndcg_at_10": {
+      "tt_only": 0.029212403841015453,
+      "tt_then_din": 0.024650531789118933
+    },
+    "conditional_on_raw_recall_hr_at_10": {
+      "tt_only": 0.15609756097560976,
+      "tt_then_din": 0.05365853658536585
+    },
+    "conditional_on_raw_recall_ndcg_at_10": {
+      "tt_only": 0.07124976546589136,
+      "tt_then_din": 0.02709344107575994
+    }
+  },
+  "paths": {
+    "two_tower_ckpt": "D:\\code\\pytorch\\video_rec\\checkpoints\\two_tower_weights.pt",
+    "temporal_din": "D:\\code\\pytorch\\video_rec\\checkpoints\\temporal_din_weights.pt"
+  }
+}

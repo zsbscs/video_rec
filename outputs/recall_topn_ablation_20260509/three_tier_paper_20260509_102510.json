@@ -1,0 +1,79 @@
+{
+  "generated_at_utc": "2026-05-09T10:28:41.031737+00:00",
+  "device": "cuda",
+  "n_items": 19738,
+  "subsample_users": 2000,
+  "seed": 42,
+  "tier1": {
+    "protocol": "global_top_maxK_then_drop_history (same as two_tower._recall_at_ks)",
+    "ks": [
+      50,
+      100,
+      200,
+      500,
+      1000
+    ],
+    "two_tower": {
+      "recall_at_50": 0.1385,
+      "recall_at_100": 0.2,
+      "recall_at_200": 0.2855,
+      "recall_at_500": 0.422,
+      "recall_at_1000": 0.5495
+    },
+    "ibcf": {
+      "recall_at_50": 0.052,
+      "recall_at_100": 0.0905,
+      "recall_at_200": 0.1435,
+      "recall_at_500": 0.234,
+      "recall_at_1000": 0.305
+    },
+    "ibcf_chunk_size": 4096
+  },
+  "tier2": {
+    "protocol": "shared_candidates(tt+ibcf)_recall200_cand200_inject_target",
+    "hr_at_10": {
+      "ibcf": 0.015,
+      "two_tower": 0.0565,
+      "fusion": 0.034,
+      "temporal_din": 0.138
+    },
+    "ndcg_at_10": {
+      "ibcf": 0.008071151296573213,
+      "two_tower": 0.026456304929260925,
+      "fusion": 0.018347560376322857,
+      "temporal_din": 0.07090323842643498
+    }
+  },
+  "tier3": {
+    "protocol": "two_tower_recall_top200_then_temporal_din_rerank_inject_target=False_ensure_unseen_topn=True",
+    "raw_recall_at_200": 0.2855,
+    "raw_recalled_users": 571,
+    "avg_candidates": 200.0,
+    "tt_din_fusion_alpha": 0.3,
+    "temporal_din_use_tt_features": false,
+    "hr_at_10": {
+      "tt_only": 0.0565,
+      "tt_then_din": 0.05,
+      "tt_din_fusion": 0.064
+    },
+    "ndcg_at_10": {
+      "tt_only": 0.026456304929260925,
+      "tt_then_din": 0.026267361090766973,
+      "tt_din_fusion": 0.03062727961076696
+    },
+    "conditional_on_raw_recall_hr_at_10": {
+      "tt_only": 0.1978984238178634,
+      "tt_then_din": 0.17513134851138354,
+      "tt_din_fusion": 0.22416812609457093
+    },
+    "conditional_on_raw_recall_ndcg_at_10": {
+      "tt_only": 0.09266656717779657,
+      "tt_then_din": 0.09200476739322933,
+      "tt_din_fusion": 0.1072759355893764
+    }
+  },
+  "paths": {
+    "two_tower_ckpt": "D:\\code\\pytorch\\video_rec\\checkpoints\\two_tower_weights.pt",
+    "temporal_din": "D:\\code\\pytorch\\video_rec\\checkpoints\\temporal_din_weights.pt"
+  }
+}

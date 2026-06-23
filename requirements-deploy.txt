@@ -1,0 +1,4 @@
+# 推理与可视化服务（与训练环境共用 torch；若仅 CPU 可改用 torch CPU wheel）
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+deepctr-torch>=0.2.9

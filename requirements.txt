@@ -1,0 +1,7 @@
+numpy>=1.20
+pandas>=1.3
+torch>=1.10
+deepctr-torch>=0.2.9
+scikit-learn>=0.24
+torch-rechub>=0.0.3
+# 可选：离线索引 / 在线 Faiss 召回 — pip install faiss-cpu
