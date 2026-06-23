@@ -1,63 +1,43 @@
-﻿# video_rec
+# video_rec
 
-基于历史交互的视频推荐系统。项目以 MicroLens-100k / MicroLens-1M 数据为主要实验数据，支持 KuaiRec 数据格式扩展，核心流程为 **Two-Tower 召回 + Temporal-DIN 精排**，并提供离线训练、评估、Faiss 召回索引构建和 FastAPI 可视化推荐服务。
+基于历史交互的视频推荐系统。项目以 MicroLens 数据为主要实验数据，核心流程为 **Two-Tower 召回 + Temporal-DIN 精排**，并提供训练、评估和 FastAPI 推荐演示服务。
 
 ## 项目功能
 
-- 历史交互序列建模：根据用户观看/点击序列预测下一次可能感兴趣的视频。
-- 双塔召回模型：使用 DSSM / Two-Tower 学习用户向量和视频向量，完成候选视频召回。
-- Temporal-DIN 精排模型：融合视频 ID、类别、标签、点赞量、播放量、位置和时间信息进行重排序。
-- IBCF 基线：提供 item-based collaborative filtering 对比实验。
-- Faiss 离线索引：将 Two-Tower item embedding 构建为向量索引，提高线上召回效率。
-- Web 演示服务：通过 FastAPI 提供随机用户、历史记录、推荐列表、视频详情和封面展示接口。
+- 使用用户历史交互序列预测下一次可能感兴趣的视频。
+- 使用 Two-Tower / DSSM 学习用户向量和视频向量，完成候选召回。
+- 使用 Temporal-DIN 融合视频 ID、类别、标签、点赞量、播放量、位置和时间信息进行精排。
+- 提供 IBCF 基线、离线评估、Faiss 索引构建和 Web 推荐演示接口。
 
 ## 目录结构
 
 ```text
 video_rec/
-├── recsys/                  # 推荐系统核心代码
-│   ├── config.py            # 训练与评估配置
-│   ├── hybrid_data.py       # MicroLens / KuaiRec 数据加载
-│   ├── two_tower.py         # Two-Tower 召回模型
-│   ├── temporal_din.py      # Temporal-DIN 精排模型
-│   ├── item_cf.py           # IBCF 基线
-│   ├── hybrid_pipeline.py   # 召回 + 精排完整流程
-│   └── evaluate.py          # 指标计算
-├── scripts/                 # 训练、评估、实验脚本
-├── deploy/                  # FastAPI 推荐服务与前端页面
 ├── dataset/                 # 数据集文件
-├── checkpoints/             # 模型权重与 Faiss 索引
-├── figures/                 # 论文/报告图示
-├── notebooks/               # Notebook 示例
-└── requirements.txt         # 训练环境依赖
+├── deploy/                  # FastAPI 服务与前端页面
+├── recsys/                  # 推荐系统核心代码
+├── scripts/                 # 训练、评估、实验脚本
+├── README.md
+├── requirements.txt
+└── requirements-deploy.txt
 ```
 
 ## 环境准备
 
-建议使用 Python 3.8+，有 CUDA 环境时 PyTorch 会自动使用 GPU。
-
 ```powershell
 cd D:\code\pytorch\video_rec
-
 python -m venv .venv
 .\.venv\Scripts\activate
-
 pip install -r requirements.txt
 ```
 
-如果需要构建 Faiss 向量索引，再安装：
+如需构建 Faiss 向量索引：
 
 ```powershell
 pip install faiss-cpu
 ```
 
-部署演示服务时可使用轻量依赖：
-
-```powershell
-pip install -r requirements-deploy.txt
-```
-
-## 数据文件
+## 数据说明
 
 默认读取 `dataset/` 目录下的 MicroLens 数据，主要文件包括：
 
@@ -70,128 +50,41 @@ dataset/
 └── MicroLens-100k_covers/
 ```
 
-其中：
+## 训练
 
-- `MicroLens-100k_pairs.csv`：用户和视频交互记录。
-- `MicroLens-100k_title_en.csv`：视频标题。
-- `MicroLens-100k_likes_and_views.txt`：点赞量和播放量。
-- `tags_to_summary.csv`：视频类别信息。
-- `MicroLens-100k_covers/`：视频封面图片，用于前端展示。
-
-KuaiRec 数据可通过训练脚本的 `--dataset-source kuairec` 参数启用，并通过 `--dataset-dir` 指定数据目录。
-
-## 快速开始
-
-### 1. 快速训练 Two-Tower
+快速训练 Two-Tower：
 
 ```powershell
 python scripts/train_two_tower_only.py --quick
 ```
 
-默认输出：
-
-```text
-checkpoints/two_tower_weights.pt
-```
-
-常用训练命令：
-
-```powershell
-python scripts/train_two_tower_only.py --epochs 5
-python scripts/train_two_tower_only.py --epochs 5 --two-tower-neg-mode mixed
-python scripts/train_two_tower_only.py --epochs 5 --encoder gru --batch-size 1024
-```
-
-### 2. 训练 Temporal-DIN 精排模型
+训练 Temporal-DIN：
 
 ```powershell
 python scripts/train_temporal_din_only.py --epochs 3
 ```
 
-默认输出：
-
-```text
-checkpoints/temporal_din_weights.pt
-```
-
-可指定输出位置：
-
-```powershell
-python scripts/train_temporal_din_only.py --epochs 5 --checkpoint-out checkpoints/my_temporal_din.pt
-```
-
-### 3. 运行混合推荐演示
-
-如果已经有 checkpoint，可以只加载模型演示：
+运行混合推荐演示：
 
 ```powershell
 python scripts/demo_hybrid_recommend.py --eval-only --num-users 5
 ```
 
-如果想快速训练并展示：
-
-```powershell
-python scripts/demo_hybrid_recommend.py --quick --num-users 5
-```
-
 ## 评估
-
-评估 Hybrid 推荐流程：
 
 ```powershell
 python scripts/evaluate.py --backend hybrid --eval-only --subsample-users 500
-```
-
-评估 IBCF 基线：
-
-```powershell
 python scripts/evaluate.py --backend ibcf --subsample-users 1000
-```
-
-同时评估 DIN / Hybrid：
-
-```powershell
-python scripts/evaluate.py --backend both --subsample-users 1000
-```
-
-常见指标包括 Recall@K、NDCG@K、HitRate@K 等，部分实验结果会写入 `outputs/`。
-
-## 构建 Faiss 召回索引
-
-先训练 Two-Tower：
-
-```powershell
-python scripts/train_two_tower_only.py --epochs 5
-```
-
-再构建 item embedding 索引：
-
-```powershell
-python scripts/build_two_tower_faiss_index.py --output checkpoints/two_tower_items.faiss
-```
-
-生成文件：
-
-```text
-checkpoints/two_tower_items.faiss
-checkpoints/two_tower_items.meta.json
 ```
 
 ## 启动推荐服务
 
-安装部署依赖：
-
 ```powershell
 pip install -r requirements-deploy.txt
-```
-
-启动 FastAPI：
-
-```powershell
 uvicorn deploy.app:app --host 0.0.0.0 --port 8000
 ```
 
-浏览器访问：
+访问：
 
 ```text
 http://127.0.0.1:8000
@@ -208,58 +101,13 @@ GET /api/recommend?user_id={raw_user_id}&topk=10
 GET /api/item/{raw_item_id}/detail
 ```
 
-如需指定模型或封面目录，可设置环境变量：
+## GitHub 上传建议
 
-```powershell
-$env:VIDEO_REC_ROOT="D:\code\pytorch\video_rec"
-$env:COVERS_DIR="D:\code\pytorch\video_rec\dataset\MicroLens-100k_covers"
-$env:RECOMMEND_RERANK_BACKEND="temporal_din"
-$env:TEMPORAL_DIN_CKPT="D:\code\pytorch\video_rec\checkpoints\temporal_din_weights.pt"
-
-uvicorn deploy.app:app --host 0.0.0.0 --port 8000
-```
-
-## Docker 部署
-
-在项目根目录构建镜像：
-
-```powershell
-docker build -f deploy/Dockerfile -t microlens-rec .
-```
-
-运行时需要挂载数据和模型目录：
-
-```powershell
-docker run --rm -p 8000:8000 `
-  -e RECOMMEND_RERANK_BACKEND=temporal_din `
-  -v ${PWD}\dataset:/app/dataset `
-  -v ${PWD}\checkpoints:/app/checkpoints `
-  microlens-rec
-```
-
-## Git 提交建议
-
-数据集、封面、模型权重和中间输出通常比较大，不建议全部提交到 GitHub。推荐只提交核心代码、脚本、配置和说明文档：
+本仓库已保留代码和数据集，并通过 `.gitignore` 忽略缓存、模型权重和运行输出。提交前执行：
 
 ```powershell
 git status
-git add README.md recsys scripts deploy requirements.txt requirements-deploy.txt
-git commit -m "add project readme"
+git add .
+git commit -m "clean project for github"
 git push
-```
-
-如果确实需要管理大文件，可以使用 Git LFS 或将模型权重放到 Release / 网盘中。
-
-## 参考说明
-
-本项目面向毕业设计/实验研究场景，重点验证历史交互序列在视频推荐中的召回、排序和可视化应用。核心实验流程可概括为：
-
-```text
-用户历史交互
-    ↓
-Two-Tower 召回候选视频
-    ↓
-Temporal-DIN 融合时间、位置、标签、类别和热度特征进行精排
-    ↓
-输出 Top-K 推荐列表
 ```

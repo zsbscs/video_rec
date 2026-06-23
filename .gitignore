@@ -1,0 +1,30 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime outputs
+outputs/
+checkpoints/
+*.log
+*.err.log
+
+# Notebook and tool cache
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local app / editor artifacts
+.agents/
+.codex*/
+~$*
+
+# OS files
+.DS_Store
+Thumbs.db

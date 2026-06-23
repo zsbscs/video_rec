@@ -4,4 +4,6 @@ torch>=1.10
 deepctr-torch>=0.2.9
 scikit-learn>=0.24
 torch-rechub>=0.0.3
-# 可选：离线索引 / 在线 Faiss 召回 — pip install faiss-cpu
+
+# Optional: offline/online vector recall index
+# faiss-cpu
